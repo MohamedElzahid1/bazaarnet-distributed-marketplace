@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BazaarNet – Distributed Online Marketplace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ============================== AUTH ============================== -->
+<section id="auth-view" class="auth hidden">
+  <div class="auth-brand">
+    <div class="logo">B</div>
+    <h1>BazaarNet</h1>
+    <p>Buy and sell across Egypt on a distributed marketplace.</p>
+  </div>
+  <div class="auth-card">
+    <div class="tabs">
+      <button class="tab active" data-auth="login">Log in</button>
+      <button class="tab" data-auth="register">Create account</button>
+    </div>
+
+    <form id="login-form" class="form">
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Log in</button>
+
+      <!-- Demo only: remove this block before real use -->
+      <div class="demo-accounts">
+        <p>Demo accounts: click one to fill in the form</p>
+        <div class="demo-row"><span>Admin</span>
+          <button type="button" data-demo-user="admin" data-demo-password="Admin@2026"><b>admin</b> / Admin@2026</button>
+        </div>
+        <div class="demo-row"><span>Node A</span>
+          <button type="button" data-demo-user="ahmed" data-demo-password="Demo@1234"><b>ahmed</b> / Demo@1234</button>
+          <button type="button" data-demo-user="mona" data-demo-password="Demo@1234"><b>mona</b> / Demo@1234</button>
+        </div>
+        <div class="demo-row"><span>Node B</span>
+          <button type="button" data-demo-user="omar" data-demo-password="Demo@1234"><b>omar</b> / Demo@1234</button>
+          <button type="button" data-demo-user="sara" data-demo-password="Demo@1234"><b>sara</b> / Demo@1234</button>
+        </div>
+      </div>
+    </form>
+
+    <form id="register-form" class="form hidden">
+      <label>Full name<input name="full_name" required minlength="2" maxlength="80"></label>
+      <label>Username<input name="username" required pattern="[A-Za-z0-9_]{3,30}"
+             title="3-30 letters, digits or underscore"></label>
+      <label>E-mail<input name="email" type="email" required></label>
+      <label>Password<input name="password" type="password" required minlength="8"
+             autocomplete="new-password" title="At least 8 characters with letters and digits"></label>
+      <label>Region<select name="region" id="region-select" required></select></label>
+      <p class="hint">Your region decides which database site stores your account.</p>
+      <button class="btn primary" type="submit">Create account</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================== APP ============================== -->
+<section id="app-view" class="hidden">
+  <header class="topbar">
+    <div class="brand"><div class="logo small">B</div>BazaarNet</div>
+    <nav id="nav">
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="market">Marketplace</button>
+      <button data-view="items">My items</button>
+      <button data-view="wallet">Wallet</button>
+      <button data-view="reports">Reports</button>
+      <button data-view="admin" class="admin-only hidden">Admin</button>
+    </nav>
+    <div class="user-box">
+      <span id="user-name"></span>
+      <span id="user-node" class="badge"></span>
+      <button id="logout-btn" class="btn ghost small">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Dashboard -->
+    <div id="view-dashboard" class="view">
+      <h2>Account overview</h2>
+      <div class="cards" id="stat-cards"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Purchased items</h3><div id="dash-purchases" class="scroll-list" tabindex="0" role="region" aria-label="Purchased items"></div></div>
+        <div class="panel"><h3>Sold items</h3><div id="dash-sales" class="scroll-list" tabindex="0" role="region" aria-label="Sold items"></div></div>
+      </div>
+      <div class="panel"><h3>Items still for sale</h3><div id="dash-forsale"></div></div>
+    </div>
+
+    <!-- Marketplace -->
+    <div id="view-market" class="view hidden">
+      <h2>Marketplace</h2>
+      <form id="search-form" class="toolbar">
+        <input name="q" placeholder="Search items…" maxlength="60">
+        <select name="category" class="category-select"><option value="">All categories</option></select>
+        <input name="min_price" type="number" min="0" step="0.01" placeholder="Min price">
+        <input name="max_price" type="number" min="0" step="0.01" placeholder="Max price">
+        <select name="sort">
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+        </select>
+        <button class="btn primary" type="submit">Search</button>
+      </form>
+      <p id="search-meta" class="meta"></p>
+      <div id="search-results" class="item-grid"></div>
+    </div>
+
+    <!-- My items / inventory -->
+    <div id="view-items" class="view hidden">
+      <div class="view-head">
+        <h2>My items &amp; inventory</h2>
+        <button id="add-item-btn" class="btn primary">+ Add item</button>
+      </div>
+      <div class="cards" id="inv-cards"></div>
+      <div class="filter-tabs" id="item-filter">
+        <button data-status="" class="active">All</button>
+        <button data-status="FOR_SALE">For sale</button>
+        <button data-status="NOT_FOR_SALE">Not for sale</button>
+        <button data-status="SOLD_OUT">Sold out</button>
+        <button data-status="REMOVED">Removed</button>
+      </div>
+      <div class="panel"><div id="my-items"></div></div>
+      <div class="panel"><h3>Inventory movements</h3><div id="inv-log"></div></div>
+    </div>
+
+    <!-- Wallet -->
+    <div id="view-wallet" class="view hidden">
+      <h2>Wallet</h2>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Current balance</h3>
+          <p class="big-number" id="wallet-balance">–</p>
+          <form id="deposit-form" class="form inline">
+            <label>Deposit amount (EGP)
+              <input name="amount" type="number" min="0.01" max="100000" step="0.01" required></label>
+            <button class="btn primary" type="submit">Deposit cash</button>
+          </form>
+        </div>
+        <div class="panel"><h3>Deposit history</h3><div id="deposit-list"></div></div>
+      </div>
+    </div>
+
+    <!-- Reports -->
+    <div id="view-reports" class="view hidden">
+      <h2>My transaction report</h2>
+      <form id="my-report-form" class="toolbar">
+        <label>From <input name="from" type="date"></label>
+        <label>To <input name="to" type="date"></label>
+        <button class="btn primary" type="submit">Generate</button>
+        <button class="btn ghost" type="button" id="my-report-csv">Export CSV</button>
+      </form>
+      <div class="cards" id="my-report-cards"></div>
+      <div class="panel"><div id="my-report-table"></div></div>
+    </div>
+
+    <!-- Admin -->
+    <div id="view-admin" class="view hidden">
+      <h2>System reports</h2>
+      <form id="admin-form" class="toolbar">
+        <select name="report">
+          <option value="transactions">All transactions</option>
+          <option value="sales-by-category">Sales by category</option>
+          <option value="top-sellers">Top sellers</option>
+          <option value="daily-volume">Daily volume</option>
+          <option value="deposits">Deposits per site</option>
+          <option value="node-stats">Database sites (distribution)</option>
+        </select>
+        <label>From <input name="from" type="date"></label>
+        <label>To <input name="to" type="date"></label>
+        <button class="btn primary" type="submit">Generate</button>
+        <button class="btn ghost" type="button" id="admin-csv">Export CSV</button>
+        <button class="btn ghost" type="button" id="recover-btn">Run 2PC recovery</button>
+      </form>
+      <div class="cards" id="admin-cards"></div>
+      <div class="panel"><div id="admin-table"></div></div>
+    </div>
+  </main>
+</section>
+
+<!-- ============================== MODAL & TOAST ============================== -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="modal-title"></h3><button id="modal-close" class="x">×</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+flask>=3.0
+pymysql>=1.1
+cryptography>=42      # only needed for --https
+pytest>=8             # only needed to run the tests
+pyinstaller>=6        # only needed to build the .exe
